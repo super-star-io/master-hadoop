@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<configuration>
+
+    <!-- ── Metastore Database (PostgreSQL) ─────────────────────────── -->
+    <property>
+        <name>javax.jdo.option.ConnectionURL</name>
+        <value>jdbc:postgresql://hive-postgres:5432/metastore</value>
+    </property>
+    <property>
+        <name>javax.jdo.option.ConnectionDriverName</name>
+        <value>org.postgresql.Driver</value>
+    </property>
+    <property>
+        <name>javax.jdo.option.ConnectionUserName</name>
+        <value>hive</value>
+    </property>
+    <property>
+        <name>javax.jdo.option.ConnectionPassword</name>
+        <value>hive123</value>
+    </property>
+
+    <!-- ── Metastore Mode: embedded (HiveServer2 connects directly to PostgreSQL) ─ -->
+    <!-- Avoids inter-container Thrift URI which Hive 3.1.x parser rejects on Docker -->
+    <!-- If you need a separate metastore daemon, use hive-metastore service with IP  -->
+    <property>
+        <name>hive.metastore.schema.verification</name>
+        <value>false</value>
+    </property>
+    <property>
+        <name>datanucleus.autoCreateSchema</name>
+        <value>false</value>
+    </property>
+    <property>
+        <name>datanucleus.fixedDatastore</name>
+        <value>false</value>
+    </property>
+    <property>
+        <name>datanucleus.autoStartMechanism</name>
+        <value>SchemaTable</value>
+    </property>
+
+    <!-- ── HDFS Warehouse Directory ─────────────────────────────────── -->
+    <property>
+        <name>hive.metastore.warehouse.dir</name>
+        <value>hdfs://namenode:8020/user/hive/warehouse</value>
+    </property>
+
+    <!-- ── Execution Engine ─────────────────────────────────────────── -->
+    <!-- Use MapReduce (MR) so jobs run on YARN cluster -->
+    <property>
+        <name>hive.execution.engine</name>
+        <value>mr</value>
+    </property>
+
+    <!-- ── Scratch directory for intermediate data ──────────────────── -->
+    <property>
+        <name>hive.exec.scratchdir</name>
+        <value>hdfs://namenode:8020/tmp/hive</value>
+    </property>
+    <property>
+        <name>hive.exec.local.scratchdir</name>
+        <value>/tmp/hive</value>
+    </property>
+
+    <!-- ── HiveServer2 ───────────────────────────────────────────────── -->
+    <!-- HTTP transport mode: most compatible with Hue without Kerberos -->
+    <property>
+        <name>hive.server2.transport.mode</name>
+        <value>http</value>
+    </property>
+    <property>
+        <name>hive.server2.thrift.http.port</name>
+        <value>10001</value>
+    </property>
+    <property>
+        <name>hive.server2.thrift.http.path</name>
+        <value>cliservice</value>
+    </property>
+    <!-- Keep binary port active too for Beeline CLI -->
+    <property>
+        <name>hive.server2.thrift.bind.host</name>
+        <value>0.0.0.0</value>
+    </property>
+    <property>
+        <name>hive.server2.webui.host</name>
+        <value>0.0.0.0</value>
+    </property>
+    <property>
+        <name>hive.server2.webui.port</name>
+        <value>10002</value>
+    </property>
+    <!-- Disable authentication for development -->
+    <property>
+        <name>hive.server2.authentication</name>
+        <value>NONE</value>
+    </property>
+    <!-- Disable impersonation for development (avoids proxyuser config on Hadoop) -->
+    <property>
+        <name>hive.server2.enable.doAs</name>
+        <value>false</value>
+    </property>
+
+    <!-- ── Logging ──────────────────────────────────────────────────── -->
+    <property>
+        <name>hive.querylog.location</name>
+        <value>/tmp/hive/querylog</value>
+    </property>
+
+    <!-- ── Stats (disable for dev) ──────────────────────────────────── -->
+    <property>
+        <name>hive.stats.autogather</name>
+        <value>false</value>
+    </property>
+
+</configuration>
